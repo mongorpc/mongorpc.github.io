@@ -1,4 +1,4 @@
-layout: sidebar
+layout: stacked
 style: light
 
 plugins:
@@ -26,9 +26,11 @@ projects:
     archived: false
     forks: false
     projects:
-    - mongorpc
-    - mongorpc-go
-    - mongorpc-swift
+      - mongorpc.github.io
+      - examples
+    # - mongorpc
+    # - mongorpc-go
+    # - mongorpc-swift
 
 # social_media:
   # behance: your_username
