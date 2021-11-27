@@ -30,6 +30,8 @@ projects:
     projects:
       - mongorpc.github.io
       - examples
+      - .github
+      - proto
 
 social_media:
   # behance: your_username
