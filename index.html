@@ -3,31 +3,44 @@ layout: home
 ---
 
 <div class="text-left mx-auto" style="max-width: 760px;">
-  <p class="f3 mb-3"><strong>The open-source API layer for MongoDB.</strong> Typed client SDKs, access rules and realtime streams for the MongoDB you already run, self-hosted or on any cloud.</p>
+  <p class="f3 mb-3"><strong>The open-source API layer for MongoDB.</strong> Typed SDKs, security rules, realtime streams, offline sync and an MCP endpoint for AI agents, for the MongoDB you already run: Atlas, self-hosted or any cloud.</p>
 
-  <p class="mb-3"><span class="Label Label--green mr-1">v1.0.0</span> The server and the Go, TypeScript/JavaScript, Dart and Swift SDKs are released.</p>
+  <p class="mb-3"><span class="Label Label--green mr-1">v2.0</span> Server on <code>ghcr.io/mongorpc/mongorpc:2</code>, SDKs on npm, pub.dev, the Go module proxy and Swift Package Manager.</p>
+
+  <p class="mb-4">
+    <a class="btn btn-primary mr-2" href="/docs/quickstart/">Quickstart</a>
+    <a class="btn mr-2" href="/docs/">Docs</a>
+    <a class="btn" href="/docs/migrate-from-atlas/">Migrate from the Atlas Data API or Device Sync</a>
+  </p>
 
   <ul class="mb-4 ml-4">
-    <li>Full MongoDB API over gRPC: CRUD, aggregation pipelines, transactions, indexes and change streams</li>
-    <li>API-key authentication, plus per-collection security rules written in <a href="https://cel.dev">CEL</a> (preview)</li>
+    <li><strong>SDKs</strong> for TypeScript/JavaScript (browser, Node, Deno, Bun, edge), Go, Dart and Flutter, Swift and Kotlin</li>
+    <li><strong>Security rules</strong> in <a href="https://cel.dev">CEL</a>, checked per document with the user from a verified JWT, so apps can call the database directly</li>
+    <li><strong>Realtime</strong>: live queries and change streams that resume after a disconnect without missing a change</li>
+    <li><strong>Offline sync</strong>: local cache and queued writes in the JavaScript SDK, and idempotency keys so retries never apply twice</li>
+    <li><strong>One port</strong> for gRPC, gRPC-Web and Connect, including plain JSON over HTTP</li>
+    <li><strong>MCP endpoint</strong> so Claude and other AI agents can query your data under the same rules</li>
     <li>OpenTelemetry tracing, Prometheus metrics, rate limiting and health checks built in</li>
   </ul>
 
   <h3 class="mb-2">Run it</h3>
-<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>git clone https://github.com/mongorpc/mongorpc.git &amp;&amp; cd mongorpc
-go build -o bin/mongorpc ./cmd/server
-./bin/mongorpc --address localhost:50051 --mongodb-uri mongodb://localhost:27017</code></pre>
+<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>docker run -p 50051:50051 \
+  -e MONGODB_URI=mongodb://host.docker.internal:27017 \
+  -e MONGORPC_JWT_SECRET=change-me \
+  ghcr.io/mongorpc/mongorpc:2</code></pre>
 
   <h3 class="mb-2">Use it</h3>
-<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>import { MongoRPCClient } from '@mongorpc/client';
+<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>import { MongoRPCClient, indexedDBStore } from '@mongorpc/client';
 
-const client = new MongoRPCClient({ address: 'localhost:50051' });
-const users = client.db('mydb').collection('users');
+const client = new MongoRPCClient({
+  baseUrl: 'https://api.example.com',
+  token: userJwt,
+  offline: { store: indexedDBStore('my-app') },
+});
+const todos = client.db('app').collection('todos');
 
-await users.insertOne({ name: 'Alice', age: 30 });
-const adults = await users.query().gte('age', 21).limit(10).toArray();</code></pre>
+await todos.insertOne({ title: 'Works offline', done: false, owner: uid });
+for await (const snap of todos.onQuerySnapshot({ owner: uid })) render(snap.documents);</code></pre>
 
-  <p class="mb-2">SDKs: <a href="https://github.com/mongorpc/mongorpc-js">TypeScript/JavaScript</a> · <a href="https://github.com/mongorpc/mongorpc-go">Go</a> · <a href="https://github.com/mongorpc/mongorpc-dart">Dart and Flutter</a> · <a href="https://github.com/mongorpc/mongorpc-swift">Swift</a> · <a href="https://github.com/mongorpc/examples">Examples</a></p>
-
-  <p class="text-gray">Coming next: browser and edge support through the Connect protocol, a built-in MCP server for AI agents, and offline sync in the SDKs.</p>
+  <p class="mb-2">SDKs: <a href="/docs/sdks/javascript/">TypeScript/JavaScript</a> · <a href="/docs/sdks/go/">Go</a> · <a href="/docs/sdks/dart/">Dart and Flutter</a> · <a href="/docs/sdks/swift/">Swift</a> · <a href="/docs/sdks/kotlin/">Kotlin</a> · <a href="https://github.com/mongorpc/examples">Examples</a></p>
 </div>

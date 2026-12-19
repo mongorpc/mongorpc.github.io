@@ -1,3 +1,5 @@
+title: MongoRPC
+description: The open-source API layer for MongoDB. Typed SDKs, security rules, realtime streams, offline sync and an MCP endpoint for AI agents, for the MongoDB you already run.
 
 layout: stacked
 style: light

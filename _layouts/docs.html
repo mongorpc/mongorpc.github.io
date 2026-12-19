@@ -1,0 +1,48 @@
+{% comment %}header.html reassigns `content` to the raw page source, so keep the rendered body first.{% endcomment %}
+{% capture docs_body %}{{ content }}{% endcapture %}
+{% include header.html %}
+<style>
+  .docs-nav a { display: block; padding: 4px 0; color: #24292e; }
+  .docs-nav a.selected { font-weight: 600; color: #0366d6; }
+  .docs-nav .docs-nav-group { margin-top: 8px; font-weight: 600; color: #586069; font-size: 12px; text-transform: uppercase; }
+  .docs-content h2 { margin-top: 32px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #eaecef; }
+  .docs-content h3 { margin-top: 24px; margin-bottom: 8px; }
+  .docs-content p, .docs-content ul, .docs-content ol, .docs-content table { margin-bottom: 16px; }
+  .docs-content ul, .docs-content ol { padding-left: 2em; }
+  .docs-content pre { padding: 16px; overflow: auto; background: #f6f8fa; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+  .docs-content code { font-size: 85%; background: rgba(27,31,35,.05); padding: .2em .4em; border-radius: 3px; }
+  .docs-content pre code { background: none; padding: 0; font-size: 100%; }
+  .docs-content table { border-collapse: collapse; display: block; overflow: auto; }
+  .docs-content th, .docs-content td { border: 1px solid #dfe2e5; padding: 6px 13px; vertical-align: top; }
+  .docs-content blockquote { padding: 0 1em; color: #586069; border-left: .25em solid #dfe2e5; margin-bottom: 16px; }
+</style>
+<div class="border-bottom">
+  <div class="container-lg p-responsive py-3 d-flex flex-items-center">
+    <a href="{{ '/' | relative_url }}" class="f4 text-bold text-gray-dark mr-4">MongoRPC</a>
+    <a href="{{ '/docs/' | relative_url }}" class="mr-3">Docs</a>
+    <a href="https://github.com/mongorpc/examples" class="mr-3">Examples</a>
+    <a href="https://github.com/mongorpc/mongorpc">GitHub</a>
+  </div>
+</div>
+<div class="container-lg p-responsive py-5 d-md-flex">
+  <nav class="docs-nav col-md-3 pr-md-5 mb-5 f5" aria-label="Documentation">
+    {% for item in site.data.docs_nav %}
+      {% if item.children %}
+        <div class="docs-nav-group">{{ item.title }}</div>
+        {% for child in item.children %}
+          <a href="{{ child.url | relative_url }}" class="pl-2{% if page.url == child.url %} selected{% endif %}">{{ child.title }}</a>
+        {% endfor %}
+      {% else %}
+        <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} class="selected"{% endif %}>{{ item.title }}</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+  <main class="docs-content col-md-9 f5" style="min-width: 0;">
+    <h1 class="f1-light lh-condensed mb-4">{{ page.title }}</h1>
+    {{ docs_body }}
+    <p class="mt-6 pt-3 border-top text-gray f6">
+      Something wrong or missing? <a href="https://github.com/mongorpc/mongorpc.github.io/edit/master/{{ page.path }}">Edit this page</a>.
+    </p>
+  </main>
+</div>
+{% include footer.html %}
