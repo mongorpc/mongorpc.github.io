@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/nav';
+interface Props { variant: 'home' | 'docs' }
+const { variant } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { label: 'Docs', href: '/docs/', match: '/docs/' },
+  { label: 'Quickstart', href: '/docs/quickstart/' },
+  { label: 'SDKs', href: '/docs/sdks/javascript/' },
+  { label: 'MCP', href: '/docs/mcp/' },
+  { label: 'Migrate from Atlas', href: '/docs/migrate-from-atlas/' },
+];
+const current = (n: (typeof nav)[number]) =>
+  n.match ? path === n.match : path.startsWith(n.href);
+---
+<header class={`site-header ${variant}`} data-header>
+  <div class="bar">
+    {variant === 'docs' && (
+      <button class="icon-btn menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" data-nav-toggle>
+        <Icon name="menu" size={18} />
+      </button>
+    )}
+    <a class="brand" href="/" aria-label="MongoRPC home"><Logo /></a>
+    <nav class="main-nav" aria-label="Main">
+      {nav.map((n) => <a href={n.href} aria-current={current(n) ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="header-end">
+      {variant === 'home' && (
+        <button class="search-btn" type="button" data-search-open aria-label="Search the docs">
+          <Icon name="search" size={14} /><span class="label">Search</span><kbd>Ctrl K</kbd>
+        </button>
+      )}
+      {variant === 'docs' && (
+        <button class="icon-btn search-mobile" type="button" data-search-open aria-label="Search the docs"><Icon name="search" size={17} /></button>
+      )}
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Theme: system">
+        <span data-icon="system"><Icon name="monitor" size={17} /></span>
+        <span data-icon="light" hidden><Icon name="sun" size={17} /></span>
+        <span data-icon="dark" hidden><Icon name="moon" size={17} /></span>
+      </button>
+      <a class="icon-btn" href={site.repo} aria-label="MongoRPC on GitHub"><Icon name="github" size={17} /></a>
+      <a class="btn" href="/docs/quickstart/">Get started <Icon name="chevron" size={14} /></a>
+      {variant === 'home' && (
+        <button class="icon-btn menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" data-nav-toggle>
+          <Icon name="menu" size={18} />
+        </button>
+      )}
+    </div>
+  </div>
+</header>

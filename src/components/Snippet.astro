@@ -1,0 +1,7 @@
+---
+import { Code } from 'astro:components';
+interface Props { code: string; lang: string }
+const { code, lang } = Astro.props;
+const transformers = [{ pre(node: any) { node.properties['data-lang'] = lang; } }];
+---
+<Code code={code} lang={lang as any} themes={{ light: 'github-light', dark: 'github-dark-dimmed' }} defaultColor={false} transformers={transformers} />

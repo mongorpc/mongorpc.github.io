@@ -1,12 +1,20 @@
 # mongorpc.github.io
 
-Website and documentation for [MongoRPC](https://github.com/mongorpc/mongorpc), served by GitHub Pages at https://mongorpc.github.io.
+The MongoRPC website and documentation, live at <https://mongorpc.github.io/>.
 
-- `index.html`: home page
-- `docs/`: documentation pages in Markdown (they get `layout: docs` automatically)
-- `_data/docs_nav.yml`: the docs sidebar, grouped into sections; the previous/next links follow its order
-- `_layouts/`, `_includes/`: page templates (`base`, `docs`, header, footer, search)
-- `assets/css/site.scss`, `assets/js/site.js`: styles (light and dark) and the theme toggle, ⌘K search, "On this page" and copy buttons
-- `search.json`: the search index, built by Jekyll from the docs pages
+Built with [Astro](https://astro.build). Docs are Markdown files in `src/content/docs`; the sidebar order is in `src/data/nav.ts`. Search is [Pagefind](https://pagefind.app), built after Astro.
 
-Preview locally with `bundle install && bundle exec jekyll serve`, then open http://localhost:4000.
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in dist/, including the search index
+```
+
+Pushes to `master` build and deploy with GitHub Actions (`.github/workflows/deploy.yml`). In the repository's Pages settings, Source must be **GitHub Actions**.
+
+## Writing docs
+
+- Each page needs `title` and `description` front matter. The description is shown under the title.
+- Link to other pages with absolute paths such as `/docs/auth-and-rules/`.
+- A blockquote renders as a callout.
+- Add new pages to `src/data/nav.ts` so they appear in the sidebar and the previous/next links.

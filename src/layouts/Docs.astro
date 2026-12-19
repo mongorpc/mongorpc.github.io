@@ -1,0 +1,76 @@
+---
+import '../styles/docs.css';
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { docsNav, flatNav, docUrl, site } from '../data/nav';
+
+interface Heading { depth: number; slug: string; text: string }
+interface Props { title: string; description: string; slug: string; headings: Heading[] }
+const { title, description, slug, headings } = Astro.props;
+const i = flatNav.findIndex((p) => p.slug === slug);
+const here = flatNav[i];
+const prev = i > 0 ? flatNav[i - 1] : null;
+const next = i >= 0 && i < flatNav.length - 1 ? flatNav[i + 1] : null;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+<Base title={title} description={description} bodyClass="docs">
+  <Header variant="docs" />
+  <div class="subbar">
+    <span>Server and SDKs</span><span class="sep"></span><span class="version">v{site.version}</span>
+    {here && <><span class="sep"></span><span class="crumb">{here.section}</span></>}
+  </div>
+  <div class="docs-shell">
+    <aside class="sidebar" aria-label="Documentation">
+      <div class="sidebar-inner">
+        <button class="search-btn" type="button" data-search-open aria-label="Search the docs">
+          <Icon name="search" size={14} /><span class="label">Search</span><kbd>Ctrl K</kbd>
+        </button>
+        <hr />
+        <nav>
+          {docsNav.map((s) => (
+            <details class="nav-group" open>
+              <summary>{s.section}<Icon name="chevron" size={14} /></summary>
+              <ul>
+                {s.pages.map((p) => (
+                  <li><a href={docUrl(p.slug)} aria-current={p.slug === slug ? 'page' : undefined}>{p.title}</a></li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </nav>
+      </div>
+    </aside>
+    <main id="main" class="doc">
+      <article class="doc-inner" data-pagefind-body>
+        {here && <p class="doc-eyebrow" data-pagefind-ignore>{here.section}</p>}
+        <h1 data-pagefind-meta="title">{title}</h1>
+        <p class="doc-lead">{description}</p>
+        <span hidden data-pagefind-meta={`section:${here?.section ?? 'Docs'}`}></span>
+        <div class="prose"><slot /></div>
+      </article>
+      <div class="doc-inner">
+        <nav class="pager" aria-label="Previous and next">
+          {prev && <a class="prev" href={docUrl(prev.slug)}><small>Previous</small><span>{prev.title}</span></a>}
+          {next && <a class="next" href={docUrl(next.slug)}><small>Next</small><span>{next.title}</span></a>}
+        </nav>
+        <div class="doc-meta">
+          <a href={`${site.siteRepo}/edit/master/src/content/docs/${slug}.md`}><Icon name="edit" size={13} />Edit this page on GitHub</a>
+        </div>
+      </div>
+    </main>
+    <aside class="toc" aria-label="On this page">
+      <div class="toc-inner">
+        <button class="copy-md" type="button" data-copy-md={`/docs/${slug}.md`}><Icon name="copy" size={14} /><span>Copy as markdown</span></button>
+        {toc.length > 0 && (
+          <>
+            <h2>On this page</h2>
+            <ul>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </>
+        )}
+      </div>
+    </aside>
+  </div>
+  <Footer variant="docs" />
+</Base>

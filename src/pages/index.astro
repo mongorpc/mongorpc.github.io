@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import Snippet from '../components/Snippet.astro';
+import { sdkSamples, rulesSample, mcpSample, dockerCmd } from '../data/samples';
+import { site } from '../data/nav';
+
+const cards = [
+  { art: 'layers', title: 'Server', text: 'One stateless binary next to the MongoDB you already run. gRPC, gRPC-Web and JSON on one port.', link: 'Run the server', href: '/docs/server/' },
+  { art: 'cubes', title: 'SDKs', text: 'Typed clients for TypeScript, Go, Dart and Flutter, Swift and Kotlin.', link: 'Pick your SDK', href: '/docs/sdks/javascript/' },
+  { art: 'stream', title: 'Realtime and offline', text: 'Change streams that resume after a drop, live queries, and an offline cache with safe retries.', link: 'Read the docs', href: '/docs/realtime/' },
+  { art: 'agent', title: 'AI agents', text: 'A built-in MCP endpoint so Claude and other agents query your data under your rules.', link: 'Connect an agent', href: '/docs/mcp/' },
+] as const;
+
+const serverRows = [
+  ['Docker in one line', 'ghcr.io/mongorpc/mongorpc:2, amd64 and arm64', '/docs/server/'],
+  ['Three protocols, one port', 'gRPC, gRPC-Web and Connect JSON', '/docs/browser-and-edge/'],
+  ['Sign-in and API keys', 'Verified JWTs for users, keys for services', '/docs/auth-and-rules/'],
+  ['Security rules', 'CEL per collection and operation', '/docs/auth-and-rules/'],
+  ['Idempotent writes', 'Retries never apply twice', '/docs/offline/'],
+  ['Observability', 'OpenTelemetry, Prometheus, health checks', '/docs/server/'],
+];
+const sections = [
+  ['server', 'Server'], ['sdks', 'SDKs'], ['security', 'Security'], ['agents', 'AI agents'], ['migrate', 'Migrate'],
+];
+---
+<Base title={site.name} description="The open-source API layer for MongoDB. Typed SDKs, security rules, realtime streams, offline sync and an MCP endpoint for AI agents, for the MongoDB you already run.">
+  <Header variant="home" />
+  <main id="main">
+    <div class="frame">
+      <section class="hero pad">
+        <div>
+          <h1>MongoRPC gives your apps a safe, typed API to the MongoDB you already run.</h1>
+          <p>Run one open-source server next to <a class="ulink" href="/docs/server/">Atlas or your own cluster</a>. Your apps talk to it through typed SDKs for <a class="ulink" href="/docs/sdks/javascript/">TypeScript</a>, <a class="ulink" href="/docs/sdks/go/">Go</a>, <a class="ulink" href="/docs/sdks/dart/">Flutter</a>, <a class="ulink" href="/docs/sdks/swift/">Swift</a> and <a class="ulink" href="/docs/sdks/kotlin/">Kotlin</a>, instead of a driver and a hand-written backend.</p>
+          <p>Every call is checked against your <a class="ulink" href="/docs/auth-and-rules/">security rules</a>, streams <a class="ulink" href="/docs/realtime/">resume after a disconnect</a>, and AI agents get the same access through <a class="ulink" href="/docs/mcp/">MCP</a>.</p>
+          <p>It's the open-source replacement for the Atlas Data API and Device Sync.</p>
+          <div class="hero-cta">
+            <a class="btn lg" href="/docs/quickstart/">Get started <Icon name="chevron" size={14} /></a>
+            <a class="btn lg ghost" href={site.repo}><Icon name="github" size={15} /> Star on GitHub</a>
+          </div>
+          <div class="hero-cmd">
+            <code>$ <span>{dockerCmd}</span></code>
+            <button class="icon-btn" type="button" data-copy={dockerCmd} aria-label="Copy command"><Icon name="copy" size={15} /></button>
+          </div>
+        </div>
+        <div class="hero-art"><Art variant="layers" label="Three stacked layers: your app, MongoRPC and MongoDB" /></div>
+      </section>
+
+      <section class="cards rule" aria-label="What MongoRPC includes">
+        {cards.map((c) => (
+          <a class="card" href={c.href}>
+            <Art variant={c.art} />
+            <div class="card-body">
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+              <span class="arrow-link">{c.link} <Icon name="chevron" size={12} /></span>
+            </div>
+          </a>
+        ))}
+      </section>
+
+      <div class="strip pad rule" aria-label="Supported languages and protocols">
+        <span><i></i>TypeScript</span><span><i></i>Go</span><span><i></i>Dart · Flutter</span><span><i></i>Swift</span><span><i></i>Kotlin</span><span><i></i>gRPC</span><span><i></i>Connect</span><span><i></i>MCP</span>
+      </div>
+
+      <div class="sectioned rule">
+        <aside class="side-index"><nav aria-label="On this page">{sections.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav></aside>
+        <div>
+          <section class="block" id="server">
+            <h2 class="lede">One server, next to your database. <span>Point it at MongoDB, set a secret, and your apps have an API.</span></h2>
+            <div class="fig-row">
+              <div>
+                <p class="fig-label">fig.01</p>
+                <div class="fig"><Art variant="layers" /></div>
+              </div>
+              <ol class="rows">
+                {serverRows.map(([t, d, u], i) => (
+                  <li><a href={u}><span class="n">{String(i + 1).padStart(2, '0')}</span><span class="t">{t}</span><span class="d">{d}</span><Icon name="chevron" size={12} /></a></li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
+          <section class="block" id="sdks">
+            <h2 class="lede">Typed SDKs for every client. <span>The same queries from the browser, the edge, a phone or a backend job.</span></h2>
+            <div class="window">
+              <div class="window-tabs" role="tablist" aria-label="SDK examples">
+                {sdkSamples.map((s, i) => (
+                  <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.file}</button>
+                ))}
+              </div>
+              {sdkSamples.map((s, i) => (
+                <div role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0}><Snippet code={s.code} lang={s.lang} /></div>
+              ))}
+            </div>
+          </section>
+
+          <div class="three" id="realtime">
+            <div><h3>Realtime that resumes.</h3><p>Live queries and change streams reconnect on their own and pick up exactly where they left off.</p></div>
+            <div><h3>Works offline.</h3><p>A local cache and write queue in the JavaScript SDK. Writes made offline sync when the network returns.</p></div>
+            <div><h3>Never applied twice.</h3><p>Idempotency keys mean a retried insert or <code>$inc</code> lands once, even after a timeout.</p></div>
+          </div>
+
+          <section class="block" id="security">
+            <h2 class="lede">Users only see their own data. <span>Short CEL rules see the signed-in user, the stored document and the change. No rule, no access.</span></h2>
+            <div class="split">
+              <div>
+                <p>Users sign in with your identity provider and send a JWT. Supabase Auth tokens work as they are; Auth0, Clerk, Firebase Auth and others work through an HS256 token template or a short-lived token from your backend. MongoRPC verifies the token, then checks every read, write and stream against your rules.</p>
+                <p>Admin calls are separate, server-side JavaScript like <code>$where</code> is refused, and anything without a rule is denied.</p>
+                <a class="arrow-link" href="/docs/auth-and-rules/">Auth and rules <Icon name="chevron" size={12} /></a>
+              </div>
+              <div class="window"><Snippet code={rulesSample} lang="yaml" /></div>
+            </div>
+          </section>
+
+          <section class="block" id="agents">
+            <h2 class="lede">Give AI agents your data, not your database. <span>Start the server with <code>--mcp</code> and agents can list collections and run queries under the same rules.</span></h2>
+            <div class="split">
+              <div class="window"><Snippet code={mcpSample} lang="json" /></div>
+              <div>
+                <p>Every tool call goes through the same auth, rules, rate limits and logs as your apps. Writes stay off until you turn them on, and OAuth tokens are never treated as admin.</p>
+                <a class="arrow-link" href="/docs/mcp/">Connect an agent <Icon name="chevron" size={12} /></a>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" id="migrate">
+            <h2 class="lede">Coming from Atlas App Services? <span>The Data API and Device Sync were retired in September 2025. Keep your cluster and your data, and swap the endpoint.</span></h2>
+            <div class="fig-row">
+              <div>
+                <p class="fig-label">fig.02</p>
+                <div class="fig"><Art variant="migrate" label="Moving from Atlas App Services to MongoRPC" /></div>
+              </div>
+              <ol class="rows">
+                <li><a href="/docs/migrate-from-atlas/"><span class="n">01</span><span class="t">Data API</span><span class="d">Connect JSON over HTTP, same shape</span><Icon name="chevron" size={12} /></a></li>
+                <li><a href="/docs/migrate-from-atlas/"><span class="n">02</span><span class="t">Device Sync</span><span class="d">Offline cache and resumable streams</span><Icon name="chevron" size={12} /></a></li>
+                <li><a href="/docs/migrate-from-atlas/"><span class="n">03</span><span class="t">Rules</span><span class="d">App Services roles to CEL rules</span><Icon name="chevron" size={12} /></a></li>
+                <li><a href="/docs/migrate-from-atlas/"><span class="n">04</span><span class="t">Auth</span><span class="d">Swap App Services auth for JWTs</span><Icon name="chevron" size={12} /></a></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="cta pad rule">
+        <h2>Five minutes to your first query. <span>Docker, a token, and the SDK for your app.</span></h2>
+        <a class="btn lg" href="/docs/quickstart/">Start the quickstart <Icon name="chevron" size={14} /></a>
+      </section>
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>

@@ -1,0 +1,56 @@
+---
+import '../../styles/docs.css';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
+import { docsNav, docUrl } from '../../data/nav';
+
+const features = [
+  {
+    art: 'layers', title: 'MongoRPC server',
+    text: 'Run one stateless server next to Atlas or your own MongoDB. Sign users in, write security rules, and serve gRPC, gRPC-Web and JSON on one port.',
+    pages: [['Quickstart', 'quickstart'], ['Run the server', 'server'], ['Auth and rules', 'auth-and-rules'], ['Browser, edge and HTTP', 'browser-and-edge'], ['AI agents (MCP)', 'mcp'], ['Migrate from Atlas', 'migrate-from-atlas']],
+  },
+  {
+    art: 'cubes', title: 'SDKs',
+    text: 'Typed clients with queries, live snapshots and resumable change streams. The JavaScript SDK adds an offline cache and retries that never apply twice.',
+    pages: [['JavaScript / TypeScript', 'sdks/javascript'], ['Go', 'sdks/go'], ['Dart and Flutter', 'sdks/dart'], ['Swift', 'sdks/swift'], ['Kotlin', 'sdks/kotlin'], ['Offline and retries', 'offline']],
+  },
+] as const;
+---
+<Base title="Documentation" description="MongoRPC docs. Run the server, sign users in, write security rules, and use the SDKs, realtime, offline sync and MCP.">
+  <Header variant="docs" />
+  <main id="main">
+    <section class="docs-hero">
+      <h1>Documentation and guides for building apps on MongoRPC.</h1>
+      <p>Run the server next to your MongoDB, connect your apps with the SDKs, and let AI agents in under the same rules. Everything here is for v2.0.</p>
+    </section>
+    {features.map((f) => (
+      <section class="feature">
+        <Art variant={f.art} />
+        <div class="feature-body">
+          <h2>{f.title}</h2>
+          <p>{f.text}</p>
+          <h3>Popular pages</h3>
+          <ul class="pop">
+            {f.pages.map(([t, s]) => <li><a href={docUrl(s)}><span>{t}</span><Icon name="chevron" size={12} /></a></li>)}
+          </ul>
+        </div>
+      </section>
+    ))}
+    <section class="docs-sections">
+      <h2>Every page in the docs. <span>New here? Start with the <a class="ulink" href="/docs/introduction/">introduction</a>.</span></h2>
+      <div class="sec-grid">
+        {docsNav.map((s) => (
+          <div>
+            <h3>{s.section}</h3>
+            <ul>{s.pages.map((p) => <li><a href={docUrl(p.slug)}>{p.title}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer variant="docs" />
+</Base>

@@ -1,6 +1,4 @@
-*.gem
-.bundle
-.sass-cache
-_site/
-Gemfile.lock
-**/.ruby-version
+node_modules/
+dist/
+.astro/
+.DS_Store
