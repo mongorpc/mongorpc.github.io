@@ -26,6 +26,8 @@ defer client.Close()
 todos := client.Database("app").Collection("todos")
 ```
 
+> **No TLS yet.** The Go SDK connects without TLS today, so tokens travel in the clear. Use it against `localhost`, inside a private network, or through a local TLS-terminating sidecar until TLS support lands. The JavaScript, Dart and Kotlin SDKs support TLS.
+
 ## Read and write
 
 ```go

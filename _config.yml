@@ -24,6 +24,7 @@ defaults:
       path: "docs"
     values:
       layout: docs
+      body_class: docs
 
 exclude:
   - README.md

@@ -54,6 +54,6 @@ Filters and pipelines are MongoDB query syntax in JSON; ObjectIds are written `{
 - **Give the agent a user's token, not an admin key.** An agent with Alice's short-lived JWT can see and change exactly what Alice's rules allow. Admin credentials bypass rules.
 - **Writes are off by default.** Turn them on with `--mcp-allow-writes` only when needed; rules still apply to every write.
 - **No server-side JavaScript.** `$where`, `$function` and `$accumulator` are refused everywhere, so a prompt-injected agent cannot run code in your database.
-- Unauthenticated requests get `401` with a `WWW-Authenticate: Bearer` challenge before any MCP message is read.
+- When the server requires credentials (`--jwt-secret`, `--api-keys` or `--oauth-issuer` is set), unauthenticated requests get `401` with a `WWW-Authenticate: Bearer` challenge before any MCP message is read. With none of these set the server runs in anonymous mode and the MCP endpoint accepts anonymous callers too, limited only by your rules, so never expose `--mcp` that way.
 
 Reference: [docs/mcp.md](https://github.com/mongorpc/mongorpc/blob/main/docs/mcp.md). Example: [examples/mcp](https://github.com/mongorpc/examples/tree/master/mcp).

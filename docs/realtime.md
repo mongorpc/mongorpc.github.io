@@ -13,7 +13,9 @@ The simplest way in. You get the current result, then a new one after every chan
 ```typescript
 // JavaScript
 for await (const snap of todos.onQuerySnapshot({ owner: uid, done: false })) render(snap.documents);
-for await (const doc of todos.onSnapshot(id)) render(doc.data);
+
+// A single document (run it in its own task; each loop keeps going until you break)
+for await (const doc of todos.onSnapshot(id)) renderOne(doc.data);
 ```
 
 ```dart
@@ -57,5 +59,7 @@ for await (const change of todos.watch({
 ### Rules
 
 Each change is checked against the collection's `read` rule with `existing` set to the changed document, so users only see changes to documents they may read. Callers under rules may pass only `$match` stages in a watch pipeline.
+
+> **Deletes and owner rules.** A delete event carries only the deleted document's `_id`, not its fields. A read rule that checks a field, such as `existing.owner == auth.userId`, cannot be decided for it, so the event is not sent. Live queries under such rules keep a deleted document until the next re-read (for example after a `resync`). If your app needs deletes to show up live, use a soft delete (`$set: { deleted: true }`), which arrives as an update.
 
 Protocol details: [docs/watch.md](https://github.com/mongorpc/mongorpc/blob/main/docs/watch.md).

@@ -23,6 +23,8 @@ let client = MongoRPC(host: "localhost", port: 50051, token: jwt)
 let todos = client.database("app").collection("todos")
 ```
 
+> **No TLS yet.** The Swift SDK connects without TLS today, so tokens travel in the clear. Use it against `localhost`, inside a private network, or through a local TLS-terminating sidecar until TLS support lands. The JavaScript, Dart and Kotlin SDKs support TLS.
+
 ## Read and write
 
 ```swift

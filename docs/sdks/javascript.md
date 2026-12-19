@@ -61,10 +61,11 @@ Pass `offline: { store: indexedDBStore('my-app') }` and reads fall back to a loc
 ## Retry-safe writes
 
 ```typescript
-await counters.updateById(id, { $inc: { views: 1 } }, { idempotencyKey: crypto.randomUUID() });
+const key = crypto.randomUUID(); // create it once, before the first attempt
+await counters.updateById(id, { $inc: { views: 1 } }, { idempotencyKey: key });
 ```
 
-Resend the same key when you retry: the server applies the write once.
+On a timeout, retry with the same `key`: the server applies the write once (keys are kept for 24 hours by default).
 
 ## Options
 

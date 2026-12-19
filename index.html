@@ -16,7 +16,7 @@ description: The open-source API layer for MongoDB. Typed SDKs, security rules, 
           <p class="lede">Typed SDKs, per-document security rules, realtime streams, offline sync and an MCP endpoint for AI agents. One open-source server, next to Atlas or your own cluster.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="{{ '/docs/quickstart/' | relative_url }}">Get started {% include icon.html name="arrow" %}</a>
-            <div class="install"><span class="prompt">$</span><span>docker run ghcr.io/mongorpc/mongorpc:2</span><button type="button" data-copy="docker run -p 50051:50051 -e MONGODB_URI=mongodb://host.docker.internal:27017 ghcr.io/mongorpc/mongorpc:2" aria-label="Copy command">{% include icon.html name="copy" %}</button></div>
+            <div class="install"><span class="prompt">$</span><span>docker run ghcr.io/mongorpc/mongorpc:2</span><button type="button" data-copy="docker run -p 127.0.0.1:50051:50051 -e MONGODB_URI=mongodb://host.docker.internal:27017 -e MONGORPC_JWT_SECRET=change-me ghcr.io/mongorpc/mongorpc:2" aria-label="Copy command">{% include icon.html name="copy" %}</button></div>
           </div>
           <div class="hero-meta"><span>Apache 2.0</span><span>Works with Atlas</span><span>No data migration</span></div>
         </div>
@@ -24,13 +24,13 @@ description: The open-source API layer for MongoDB. Typed SDKs, security rules, 
         <div class="window" data-tabs>
           <div class="window-bar" role="tablist" aria-label="SDK examples">
             <div class="window-dots"><i></i><i></i><i></i></div>
-            <button class="tab" role="tab" aria-selected="true">app.ts</button>
-            <button class="tab" role="tab" aria-selected="false" tabindex="-1">main.go</button>
-            <button class="tab" role="tab" aria-selected="false" tabindex="-1">main.dart</button>
-            <button class="tab" role="tab" aria-selected="false" tabindex="-1">App.swift</button>
-            <button class="tab" role="tab" aria-selected="false" tabindex="-1">curl</button>
+            <button class="tab" role="tab" id="tab-ts" aria-controls="panel-ts" aria-selected="true">app.ts</button>
+            <button class="tab" role="tab" id="tab-go" aria-controls="panel-go" aria-selected="false" tabindex="-1">main.go</button>
+            <button class="tab" role="tab" id="tab-dart" aria-controls="panel-dart" aria-selected="false" tabindex="-1">main.dart</button>
+            <button class="tab" role="tab" id="tab-swift" aria-controls="panel-swift" aria-selected="false" tabindex="-1">App.swift</button>
+            <button class="tab" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="false" tabindex="-1">curl</button>
           </div>
-          <div class="panel" role="tabpanel">
+          <div class="panel" role="tabpanel" id="panel-ts" aria-labelledby="tab-ts">
 {% highlight typescript %}
 import { MongoRPCClient, indexedDBStore } from '@mongorpc/client';
 
@@ -48,9 +48,9 @@ for await (const snap of todos.onQuerySnapshot({ owner: uid })) {
 }
 {% endhighlight %}
           </div>
-          <div class="panel" role="tabpanel" hidden>
+          <div class="panel" role="tabpanel" id="panel-go" aria-labelledby="tab-go" hidden>
 {% highlight go %}
-client, err := mongorpc.NewClient("api.example.com:443",
+client, err := mongorpc.NewClient("localhost:50051",
     mongorpc.WithToken(userJwt))
 if err != nil {
     return err
@@ -65,7 +65,7 @@ events, err := todos.Watch(ctx, nil, mongorpc.ChangeStreamOptions{
 })
 {% endhighlight %}
           </div>
-          <div class="panel" role="tabpanel" hidden>
+          <div class="panel" role="tabpanel" id="panel-dart" aria-labelledby="tab-dart" hidden>
 {% highlight dart %}
 final client = MongoRPC('api.example.com:443', secure: true, token: jwt);
 final todos = client.database('app').collection('todos');
@@ -81,7 +81,7 @@ await for (final change in todos.watch()) {
 }
 {% endhighlight %}
           </div>
-          <div class="panel" role="tabpanel" hidden>
+          <div class="panel" role="tabpanel" id="panel-swift" aria-labelledby="tab-swift" hidden>
 {% highlight swift %}
 import MongoRPC
 
@@ -94,13 +94,13 @@ let id = try await todos.insertOne([
 let open = try await todos.find(["owner": uid, "done": false], limit: 20)
 {% endhighlight %}
           </div>
-          <div class="panel" role="tabpanel" hidden>
+          <div class="panel" role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" hidden>
 {% highlight bash %}
 # Plain JSON over HTTP with the Connect protocol
 curl https://api.example.com/mongorpc.v1.MongoRPC/ListDocuments \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN" \
-  -d '{"database": "app", "collection": "todos", "limit": 20}'
+  -d '{"database": "app", "collection": "todos", "pageSize": 20}'
 {% endhighlight %}
           </div>
         </div>
@@ -180,7 +180,10 @@ rules:
     allow: "incoming.owner == auth.userId"
   - path: "app/todos"
     operation: update
-    allow: "existing.owner == auth.userId"
+    allow: >-
+      existing.owner == auth.userId &&
+      incoming.all(op, op in ['$set', '$inc', '$push']
+        && !('owner' in incoming[op]))
   - path: "app/products"
     operation: read
     allow: "true"

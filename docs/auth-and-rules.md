@@ -47,7 +47,7 @@ rules:
     allow: "auth.userId != '' && incoming.owner == auth.userId"
   - path: "app/todos"
     operation: update
-    allow: "existing.owner == auth.userId && !('$set' in incoming && 'owner' in incoming['$set'])"
+    allow: "existing.owner == auth.userId && incoming.all(op, op in ['$set', '$unset', '$inc', '$push', '$pull', '$addToSet'] && !('owner' in incoming[op]))"
   - path: "app/todos"
     operation: delete
     allow: "existing.owner == auth.userId"
@@ -62,6 +62,8 @@ rules:
     operation: read
     allow: "auth.claims.role == 'analyst'"
 ```
+
+The update rule lists the operators it accepts and checks that none of them touches `owner`, so `$set`, `$unset` or `$rename` can't hand a todo to someone else. Anything not on the list, including a whole-document replacement, is denied.
 
 `path` is an exact `database/collection`, or `*/*` as a fallback for every collection without its own rule for that operation. Operations are `read`, `create`, `update`, `delete` and `admin` (collection, index and database management, and aggregation stages that cannot be scoped to one collection).
 

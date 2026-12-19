@@ -57,13 +57,13 @@ rules:
     allow: "incoming.owner_id == auth.userId"
   - path: "app/items"
     operation: update
-    allow: "existing.owner_id == auth.userId"
+    allow: "existing.owner_id == auth.userId && incoming.all(op, op in ['$set', '$unset', '$inc', '$push', '$pull', '$addToSet'] && !('owner_id' in incoming[op]))"
   - path: "app/items"
     operation: delete
     allow: "existing.owner_id == auth.userId"
 ```
 
-`%%user.id` becomes `auth.userId` (the JWT's `sub`), `%%user.data.email` becomes `auth.email`, and custom user data comes from JWT claims as `auth.claims.<name>`. Rules that check the stored document on update and delete need server 2.0.1 or later. Field-level permissions have no direct equivalent yet; use a projection in your queries, or split sensitive fields into a separate collection.
+`%%user.id` becomes `auth.userId` (the JWT's `sub`), `%%user.data.email` becomes `auth.email`, and custom user data comes from JWT claims as `auth.claims.<name>`. Rules that check the stored document on update and delete need server 2.0.1 or later. The update rule also stops a caller from changing `owner_id` with any operator. Field-level permissions have no direct equivalent yet. A projection in your app's queries only hides fields from your own UI, because a caller who may read a document can ask for all of its fields. Move sensitive fields into a separate collection with its own rules, or serve them from your backend.
 
 ## 4. Replace Data API calls
 
@@ -155,7 +155,7 @@ Differences to check while migrating:
 
 - **ObjectIds** are plain 24-character hex strings in the SDKs (`_id: '65f...'`), where the Data API used Extended JSON (`{"$oid": "65f..."}`). Convert `{"$oid": x}` to `x` in filters.
 - **Dates** are JavaScript `Date` objects instead of `{"$date": ...}`.
-- `upsert` on `updateOne` is not in the JavaScript SDK yet; use `UpdateDocument` with `"upsert": true` over HTTP, or find then insert.
+- `upsert` on `updateOne` is not in the JavaScript SDK yet; use `UpdateDocument` with `"upsert": true` over HTTP, which is atomic. Don't emulate it with find-then-insert: two callers can both find nothing and both insert. If you must, add a unique index on the matched fields and retry the update when the insert fails with `already_exists`.
 - **Errors** are exceptions with a status code (`permission_denied`, `unauthenticated`, `invalid_argument`) instead of HTTP 4xx JSON bodies.
 
 ## 5. Replace Device Sync

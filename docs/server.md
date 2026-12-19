@@ -69,7 +69,7 @@ Every flag has an environment variable.
 
 ## TLS, proxies and load balancers
 
-The server speaks cleartext HTTP/1.1 and HTTP/2 (h2c). Terminate TLS in front of it, at your load balancer, ingress or a proxy such as Caddy, Envoy or nginx. Make sure the proxy forwards HTTP/2 to the server if you use native gRPC clients (Go, Dart, Swift, Kotlin); browser and JavaScript clients use the Connect protocol, which also works over HTTP/1.1.
+The server speaks cleartext HTTP/1.1 and HTTP/2 (h2c). Terminate TLS in front of it, at your load balancer, ingress or a proxy such as Caddy, Envoy or nginx. Make sure the proxy forwards HTTP/2 to the server if you use native gRPC clients (Go, Dart, Swift, Kotlin; the Go and Swift SDKs can't use TLS yet, so they need a private network path); browser and JavaScript clients use the Connect protocol, which also works over HTTP/1.1.
 
 Change streams are long-lived requests. Raise idle timeouts on proxies above `--watch-heartbeat` (10 seconds by default) so they do not cut idle streams. Sticky sessions are not needed.
 
