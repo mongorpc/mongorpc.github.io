@@ -112,29 +112,42 @@
   input.setAttribute('aria-autocomplete', 'list');
   results.id = 'search-results';
 
+  var pending = null;
   function load() {
     if (index) return Promise.resolve(index);
-    loadFailed = false;
-    return fetch(base + '/search.json').then(function (r) {
+    // open() and typing share one request, so a failed and a successful load can't race.
+    if (pending) return pending;
+    pending = fetch(base + '/search.json').then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
       var t = document.createElement('textarea');
       d.forEach(function (r) { t.innerHTML = r.text || ''; r.text = t.value; t.innerHTML = r.title; r.title = t.value; });
-      index = d; return d;
+      index = d; loadFailed = false; empty.hidden = true;
+      return d;
     }).catch(function () {
       loadFailed = true;
       empty.textContent = 'Search is unavailable right now. Check your connection and try again.';
       empty.hidden = false;
       return null;
+    }).then(function (d) { pending = null; return d; });
+    return pending;
+  }
+  // Everything outside the dialog is inert while it is open, so focus can't reach it.
+  function setInert(on) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === modal || el.tagName === 'SCRIPT') return;
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
     });
   }
   function open() {
     lastFocus = document.activeElement;
     modal.hidden = false; document.body.style.overflow = 'hidden';
+    setInert(true);
     input.value = ''; render([]); input.focus(); load();
   }
   function close() {
+    setInert(false);
     modal.hidden = true; document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   }

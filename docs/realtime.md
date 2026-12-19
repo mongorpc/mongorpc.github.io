@@ -13,9 +13,15 @@ The simplest way in. You get the current result, then a new one after every chan
 ```typescript
 // JavaScript
 for await (const snap of todos.onQuerySnapshot({ owner: uid, done: false })) render(snap.documents);
+```
 
-// A single document (run it in its own task; each loop keeps going until you break)
-for await (const doc of todos.onSnapshot(id)) renderOne(doc.data);
+Each loop keeps running until you `break`, so give every subscription its own task:
+
+```typescript
+// A single document, in its own task
+(async () => {
+  for await (const doc of todos.onSnapshot(id)) renderOne(doc.data);
+})();
 ```
 
 ```dart
