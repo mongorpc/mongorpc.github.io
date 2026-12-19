@@ -1,2 +1,33 @@
-  </body>
-</html>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="{{ '/' | relative_url }}">{% include logo.html %}<span>MongoRPC</span></a>
+      <p>{{ site.tagline }}. Apache 2.0 licensed.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Docs</h4>
+        <a href="{{ '/docs/quickstart/' | relative_url }}">Quickstart</a>
+        <a href="{{ '/docs/server/' | relative_url }}">Run the server</a>
+        <a href="{{ '/docs/auth-and-rules/' | relative_url }}">Auth and rules</a>
+        <a href="{{ '/docs/mcp/' | relative_url }}">AI agents (MCP)</a>
+      </div>
+      <div>
+        <h4>SDKs</h4>
+        <a href="{{ '/docs/sdks/javascript/' | relative_url }}">TypeScript</a>
+        <a href="{{ '/docs/sdks/go/' | relative_url }}">Go</a>
+        <a href="{{ '/docs/sdks/dart/' | relative_url }}">Dart and Flutter</a>
+        <a href="{{ '/docs/sdks/swift/' | relative_url }}">Swift</a>
+        <a href="{{ '/docs/sdks/kotlin/' | relative_url }}">Kotlin</a>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="https://github.com/mongorpc/mongorpc">GitHub</a>
+        <a href="https://github.com/mongorpc/mongorpc/releases">Releases</a>
+        <a href="https://github.com/mongorpc/examples">Examples</a>
+        <a href="https://github.com/mongorpc/mongorpc/issues">Issues</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-base">MongoRPC is an independent open-source project and is not affiliated with MongoDB, Inc.</div>
+</footer>

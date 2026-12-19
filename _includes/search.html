@@ -1,0 +1,12 @@
+<div class="search-modal" data-search-modal hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <div class="search-field">
+      {% include icon.html name="search" %}
+      <input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" data-search-input aria-label="Search">
+      <kbd data-search-close>Esc</kbd>
+    </div>
+    <ul class="search-results" data-search-results role="listbox"></ul>
+    <p class="search-empty" data-search-empty role="status" hidden>No results. Try another word.</p>
+  </div>
+</div>

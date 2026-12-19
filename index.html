@@ -1,33 +1,261 @@
 ---
-layout: home
+layout: base
+body_class: home
+title: MongoRPC
+description: The open-source API layer for MongoDB. Typed SDKs, security rules, realtime streams, offline sync and an MCP endpoint for AI agents, for the MongoDB you already run.
 ---
+{% include header.html %}
+<main id="main">
+  <div class="frame">
 
-<div class="text-left mx-auto" style="max-width: 760px;">
-  <p class="f3 mb-3"><strong>The open-source API layer for MongoDB.</strong> Typed client SDKs, access rules and realtime streams for the MongoDB you already run, self-hosted or on any cloud.</p>
+    <section class="band hero">
+      <div class="hero-grid">
+        <div>
+          <a class="announce" href="https://github.com/mongorpc/mongorpc/releases"><b>v2.0</b> Resumable streams, offline sync and idempotent writes</a>
+          <h1>The API layer for the MongoDB you <em>already run</em>.</h1>
+          <p class="lede">Typed SDKs, per-document security rules, realtime streams, offline sync and an MCP endpoint for AI agents. One open-source server, next to Atlas or your own cluster.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="{{ '/docs/quickstart/' | relative_url }}">Get started {% include icon.html name="arrow" %}</a>
+            <div class="install"><span class="prompt">$</span><span>docker run ghcr.io/mongorpc/mongorpc:2</span><button type="button" data-copy="docker run -p 127.0.0.1:50051:50051 -e MONGODB_URI=mongodb://host.docker.internal:27017 -e MONGORPC_JWT_SECRET=change-me ghcr.io/mongorpc/mongorpc:2" aria-label="Copy command">{% include icon.html name="copy" %}</button></div>
+          </div>
+          <div class="hero-meta"><span>Apache 2.0</span><span>Works with Atlas</span><span>No data migration</span></div>
+        </div>
 
-  <p class="mb-3"><span class="Label Label--green mr-1">v1.0.0</span> The server and the Go, TypeScript/JavaScript, Dart and Swift SDKs are released.</p>
+        <div class="window" data-tabs>
+          <div class="window-bar" role="tablist" aria-label="SDK examples">
+            <div class="window-dots"><i></i><i></i><i></i></div>
+            <button class="tab" role="tab" id="tab-ts" aria-controls="panel-ts" aria-selected="true">app.ts</button>
+            <button class="tab" role="tab" id="tab-go" aria-controls="panel-go" aria-selected="false" tabindex="-1">main.go</button>
+            <button class="tab" role="tab" id="tab-dart" aria-controls="panel-dart" aria-selected="false" tabindex="-1">main.dart</button>
+            <button class="tab" role="tab" id="tab-swift" aria-controls="panel-swift" aria-selected="false" tabindex="-1">App.swift</button>
+            <button class="tab" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="false" tabindex="-1">curl</button>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-ts" aria-labelledby="tab-ts">
+{% highlight typescript %}
+import { MongoRPCClient, indexedDBStore } from '@mongorpc/client';
 
-  <ul class="mb-4 ml-4">
-    <li>Full MongoDB API over gRPC: CRUD, aggregation pipelines, transactions, indexes and change streams</li>
-    <li>API-key authentication, plus per-collection security rules written in <a href="https://cel.dev">CEL</a> (preview)</li>
-    <li>OpenTelemetry tracing, Prometheus metrics, rate limiting and health checks built in</li>
-  </ul>
+const client = new MongoRPCClient({
+  baseUrl: 'https://api.example.com',
+  token: userJwt,
+  offline: { store: indexedDBStore('my-app') },
+});
+const todos = client.db('app').collection('todos');
 
-  <h3 class="mb-2">Run it</h3>
-<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>git clone https://github.com/mongorpc/mongorpc.git &amp;&amp; cd mongorpc
-go build -o bin/mongorpc ./cmd/server
-./bin/mongorpc --address localhost:50051 --mongodb-uri mongodb://localhost:27017</code></pre>
+await todos.insertOne({ title: 'Works offline', done: false, owner: uid });
 
-  <h3 class="mb-2">Use it</h3>
-<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>import { MongoRPCClient } from '@mongorpc/client';
+for await (const snap of todos.onQuerySnapshot({ owner: uid })) {
+  render(snap.documents);
+}
+{% endhighlight %}
+          </div>
+          <div class="panel" role="tabpanel" id="panel-go" aria-labelledby="tab-go" hidden>
+{% highlight go %}
+client, err := mongorpc.NewClient("localhost:50051",
+    mongorpc.WithToken(userJwt))
+if err != nil {
+    return err
+}
+todos := client.Database("app").Collection("todos")
 
-const client = new MongoRPCClient({ address: 'localhost:50051' });
-const users = client.db('mydb').collection('users');
+open, err := todos.Find(ctx, mongorpc.Filter{"owner": uid, "done": false},
+    mongorpc.FindOptions{Sort: map[string]int{"createdAt": -1}, Limit: 20})
 
-await users.insertOne({ name: 'Alice', age: 30 });
-const adults = await users.query().gte('age', 21).limit(10).toArray();</code></pre>
+events, err := todos.Watch(ctx, nil, mongorpc.ChangeStreamOptions{
+    OnResumeToken: func(t []byte) { save(t) },
+})
+{% endhighlight %}
+          </div>
+          <div class="panel" role="tabpanel" id="panel-dart" aria-labelledby="tab-dart" hidden>
+{% highlight dart %}
+final client = MongoRPC('api.example.com:443', secure: true, token: jwt);
+final todos = client.database('app').collection('todos');
 
-  <p class="mb-2">SDKs: <a href="https://github.com/mongorpc/mongorpc-js">TypeScript/JavaScript</a> · <a href="https://github.com/mongorpc/mongorpc-go">Go</a> · <a href="https://github.com/mongorpc/mongorpc-dart">Dart and Flutter</a> · <a href="https://github.com/mongorpc/mongorpc-swift">Swift</a> · <a href="https://github.com/mongorpc/examples">Examples</a></p>
+final id = await todos.insertOne({
+  'title': 'Ship it',
+  'owner': uid,
+  'createdAt': DateTime.now(),
+});
 
-  <p class="text-gray">Coming next: browser and edge support through the Connect protocol, a built-in MCP server for AI agents, and offline sync in the SDKs.</p>
-</div>
+await for (final change in todos.watch()) {
+  apply(change);
+}
+{% endhighlight %}
+          </div>
+          <div class="panel" role="tabpanel" id="panel-swift" aria-labelledby="tab-swift" hidden>
+{% highlight swift %}
+import MongoRPC
+
+let client = MongoRPC(host: "localhost", port: 50051, token: jwt)
+let todos = client.database("app").collection("todos")
+
+let id = try await todos.insertOne([
+  "title": "Ship it", "owner": uid, "done": false,
+])
+let open = try await todos.find(["owner": uid, "done": false], limit: 20)
+{% endhighlight %}
+          </div>
+          <div class="panel" role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" hidden>
+{% highlight bash %}
+# Plain JSON over HTTP with the Connect protocol
+curl https://api.example.com/mongorpc.v1.MongoRPC/ListDocuments \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"database": "app", "collection": "todos", "pageSize": 20}'
+{% endhighlight %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-inner" style="padding-bottom:0">
+        <div class="section-head">
+          <p class="kicker">Everything between your app and MongoDB</p>
+          <h2>Skip the hand-written backend.</h2>
+          <p>Apps call the database directly through typed SDKs. The server checks who is calling and what they may touch, on every request.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <a class="cell" href="{{ '/docs/auth-and-rules/' | relative_url }}">
+          <div class="cell-icon">{ }</div>
+          <h3>Security rules</h3>
+          <p>CEL rules per collection and operation, checked against each document with the user from a verified JWT.</p>
+          <span class="more">Auth and rules {% include icon.html name="arrow" %}</span>
+        </a>
+        <a class="cell" href="{{ '/docs/realtime/' | relative_url }}">
+          <div class="cell-icon">~</div>
+          <h3>Realtime that resumes</h3>
+          <p>Live queries and change streams reconnect on their own and pick up exactly where they left off.</p>
+          <span class="more">Realtime {% include icon.html name="arrow" %}</span>
+        </a>
+        <a class="cell" href="{{ '/docs/offline/' | relative_url }}">
+          <div class="cell-icon">⇅</div>
+          <h3>Offline sync</h3>
+          <p>A local cache and write queue in the JavaScript SDK, with idempotency keys so a retry never applies twice.</p>
+          <span class="more">Offline and retries {% include icon.html name="arrow" %}</span>
+        </a>
+        <a class="cell" href="{{ '/docs/browser-and-edge/' | relative_url }}">
+          <div class="cell-icon">:1</div>
+          <h3>One port, three protocols</h3>
+          <p>gRPC, gRPC-Web and Connect side by side, so browsers, edge runtimes and curl need no proxy.</p>
+          <span class="more">Browser, edge and HTTP {% include icon.html name="arrow" %}</span>
+        </a>
+        <a class="cell" href="{{ '/docs/mcp/' | relative_url }}">
+          <div class="cell-icon">AI</div>
+          <h3>Built for AI agents</h3>
+          <p>A Model Context Protocol endpoint lets Claude and other agents query your data under the same rules.</p>
+          <span class="more">AI agents (MCP) {% include icon.html name="arrow" %}</span>
+        </a>
+        <a class="cell" href="{{ '/docs/server/' | relative_url }}">
+          <div class="cell-icon">▤</div>
+          <h3>Ready for production</h3>
+          <p>One stateless binary with OpenTelemetry tracing, Prometheus metrics, rate limiting and health checks.</p>
+          <span class="more">Run the server {% include icon.html name="arrow" %}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-inner split">
+        <div>
+          <p class="kicker">Security rules</p>
+          <h2>Your users only ever see their own data.</h2>
+          <p>Rules are short CEL expressions in a YAML file. They see the signed-in user, the stored document and the incoming change, and anything without a rule is denied.</p>
+          <ul class="checks">
+            <li>Identity comes only from a verified JWT or API key</li>
+            <li>Read rules apply to every document a query returns</li>
+            <li>Updates and deletes are checked against the stored document</li>
+          </ul>
+          <a class="btn" href="{{ '/docs/auth-and-rules/' | relative_url }}">Write your first rule {% include icon.html name="arrow" %}</a>
+        </div>
+        <div class="window">
+          <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span class="window-label">rules.yaml</span></div>
+{% highlight yaml %}
+rules:
+  - path: "app/todos"
+    operation: read
+    allow: "existing.owner == auth.userId"
+  - path: "app/todos"
+    operation: create
+    allow: "incoming.owner == auth.userId"
+  - path: "app/todos"
+    operation: update
+    allow: >-
+      existing.owner == auth.userId &&
+      incoming.all(op, op in ['$set', '$inc', '$push']
+        && !('owner' in incoming[op]))
+  - path: "app/products"
+    operation: read
+    allow: "true"
+{% endhighlight %}
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-inner split reverse">
+        <div>
+          <p class="kicker">Model Context Protocol</p>
+          <h2>Give AI agents your data, not your database.</h2>
+          <p>Start the server with <code>--mcp</code> and agents can list collections, inspect schemas and run queries. Every tool call goes through the same auth, rules, rate limits and logs as your apps, and writes stay off until you turn them on.</p>
+          <a class="btn" href="{{ '/docs/mcp/' | relative_url }}">Connect an agent {% include icon.html name="arrow" %}</a>
+        </div>
+        <div class="window">
+          <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span class="window-label">mcp.json</span></div>
+{% highlight json %}
+{
+  "mcpServers": {
+    "mongorpc": {
+      "type": "http",
+      "url": "https://api.example.com/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+{% endhighlight %}
+        </div>
+      </div>
+    </section>
+
+    <section class="band callout-band">
+      <div class="band-inner">
+        <div>
+          <p class="kicker">Atlas Data API and Device Sync retired</p>
+          <h2>Moving off the Atlas Data API or Device Sync?</h2>
+          <p>MongoRPC covers the same ground as a server you run yourself, against the cluster you already have. The guide maps every endpoint and sync concept.</p>
+        </div>
+        <a class="btn" href="{{ '/docs/migrate-from-atlas/' | relative_url }}">Read the migration guide {% include icon.html name="arrow" %}</a>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-inner" style="padding-bottom:48px">
+        <div class="section-head" style="margin-bottom:0">
+          <p class="kicker">SDKs</p>
+          <h2>Typed clients for every platform.</h2>
+          <p>Each SDK speaks the same protocol and follows the same rules, from browsers to phones to servers.</p>
+        </div>
+      </div>
+      <div class="sdks">
+        <a class="sdk" href="{{ '/docs/sdks/javascript/' | relative_url }}"><strong>TypeScript</strong><code>@mongorpc/client</code><span class="badge">npm</span></a>
+        <a class="sdk" href="{{ '/docs/sdks/go/' | relative_url }}"><strong>Go</strong><code>mongorpc-go/v2</code><span class="badge">Go modules</span></a>
+        <a class="sdk" href="{{ '/docs/sdks/dart/' | relative_url }}"><strong>Dart and Flutter</strong><code>mongorpc_dart</code><span class="badge">pub.dev</span></a>
+        <a class="sdk" href="{{ '/docs/sdks/swift/' | relative_url }}"><strong>Swift</strong><code>mongorpc-swift</code><span class="badge">SwiftPM</span></a>
+        <a class="sdk" href="{{ '/docs/sdks/kotlin/' | relative_url }}"><strong>Kotlin</strong><code>mongorpc-kt</code><span class="badge">Maven, soon</span></a>
+      </div>
+    </section>
+
+    <section class="band cta">
+      <div class="band-inner">
+        <h2>Up and running in five minutes.</h2>
+        <p>Start MongoDB and MongoRPC with Docker Compose, mint a token and make your first query.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{{ '/docs/quickstart/' | relative_url }}">Read the quickstart {% include icon.html name="arrow" %}</a>
+          <a class="btn" href="https://github.com/mongorpc/mongorpc">{% include icon.html name="github" %} Star on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+{% include footer.html %}

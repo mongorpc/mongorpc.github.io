@@ -1,0 +1,50 @@
+---
+layout: base
+body_class: docs
+---
+{% include header.html docs=true wide=true %}
+<div class="docs-shell">
+  <aside class="docs-sidebar" data-nav>
+    <nav aria-label="Documentation">
+      {% for group in site.data.docs_nav %}
+      <div class="nav-group">
+        <h5>{{ group.section }}</h5>
+        <ul>
+          {% for item in group.pages %}
+          <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="nav-scrim" data-nav-toggle></div>
+
+  <main id="main" class="docs-main">
+    <article class="prose" data-prose>
+      {% assign crumb = nil %}
+      {% for group in site.data.docs_nav %}{% for item in group.pages %}{% if item.url == page.url %}{% assign crumb = group.section %}{% endif %}{% endfor %}{% endfor %}
+      {% if crumb %}<p class="eyebrow">{{ crumb }}</p>{% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+      {{ content }}
+    </article>
+
+    {% assign flat = "" | split: "" %}
+    {% for group in site.data.docs_nav %}{% for item in group.pages %}{% assign flat = flat | push: item %}{% endfor %}{% endfor %}
+    {% for item in flat %}{% if item.url == page.url %}{% assign prev_i = forloop.index0 | minus: 1 %}{% assign next_i = forloop.index0 | plus: 1 %}{% endif %}{% endfor %}
+    <nav class="pager" aria-label="Previous and next page">
+      {% if prev_i >= 0 %}{% assign prev = flat[prev_i] %}<a class="pager-prev" href="{{ prev.url | relative_url }}"><small>Previous</small><span>{{ prev.title }}</span></a>{% else %}<span></span>{% endif %}
+      {% if flat[next_i] %}{% assign next = flat[next_i] %}<a class="pager-next" href="{{ next.url | relative_url }}"><small>Next</small><span>{{ next.title }}</span></a>{% endif %}
+    </nav>
+    <p class="edit-link"><a href="https://github.com/{{ site.repository }}/edit/master/{{ page.path }}">{% include icon.html name="github" %} Edit this page on GitHub</a></p>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <div class="toc-inner" data-toc hidden>
+      <h5>On this page</h5>
+      <ul data-toc-list></ul>
+    </div>
+  </aside>
+</div>
+{% include footer.html %}
