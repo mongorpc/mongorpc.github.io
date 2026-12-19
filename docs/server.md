@@ -55,6 +55,7 @@ Every flag has an environment variable.
 | `--rules` | `MONGORPC_RULES` | | Security rules YAML |
 | `--cors-origins` | `CORS_ORIGINS` | | Browser origins allowed to call the API, or `*` |
 | `--watch-heartbeat` | `MONGORPC_WATCH_HEARTBEAT` | `10s` | Idle change streams send a resume token this often |
+| `--watch-pre-images` | `MONGORPC_WATCH_PRE_IMAGES` | `true` | Turn on change stream pre-images for collections watched under read rules, so deletes reach live queries (MongoDB 6.0+, needs `collMod`) |
 | `--idempotency-ttl` | `MONGORPC_IDEMPOTENCY_TTL` | `24h` | How long idempotency keys are remembered |
 | `--mcp` | `MONGORPC_MCP` | `false` | Serve the MCP endpoint at `/mcp` |
 | `--mcp-allow-writes` | `MONGORPC_MCP_ALLOW_WRITES` | `false` | Expose MCP insert, update and delete tools |

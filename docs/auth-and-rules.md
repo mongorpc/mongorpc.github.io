@@ -78,7 +78,7 @@ The update rule lists the operators it accepts and checks that none of them touc
 
 ### Rules that use `existing` are checked per document
 
-- **Reads**: lists and queries return only the documents the caller may read, `GetDocument` returns `PermissionDenied`, and change streams drop changes the caller may not see. A `limit` applies before filtering, so a page can hold fewer documents than asked.
+- **Reads**: lists and queries return only the documents the caller may read, `GetDocument` returns `PermissionDenied`, and change streams drop changes the caller may not see. Deletes are checked against the deleted document (server 2.0.1 and later, MongoDB 6.0+; see [Realtime](realtime.md#deletes-under-owner-rules)). A `limit` applies before filtering, so a page can hold fewer documents than asked.
 - **Updates and deletes** (server 2.0.1 and later): every document the write would change is checked first. For `UpdateMany` and `DeleteMany`, one denied document fails the whole call and nothing is written, so filter on the owner too. Each document is written only while it is unchanged since its check.
 - Counts, `distinct` and aggregations have no single document to check, so against a rule that uses `existing` they return `PermissionDenied`. Run them from your backend as an admin, or keep aggregate data in a collection with its own rules.
 
