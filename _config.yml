@@ -1,4 +1,3 @@
-# Updated: Sat 27 Nov 11:46 PM
 
 layout: stacked
 style: light
@@ -25,13 +24,21 @@ projects:
   #   - stars
   limit: 20
   exclude:
-    archived: false
-    forks: false
+    archived: true
+    forks: true
     projects:
       - mongorpc.github.io
-      - examples
       - .github
       - proto
+      - forms
+      - examples-old
+      - example-todo-list
+      - mongorpc-node
+      - mongorpc-firebase
+      - mongorpc-supabase
+      - mongorpc-jwt-example
+      - mongorpc-java
+      - mongorpc-kt
 
 social_media:
   # behance: your_username
