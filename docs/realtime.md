@@ -60,6 +60,14 @@ for await (const change of todos.watch({
 
 Each change is checked against the collection's `read` rule with `existing` set to the changed document, so users only see changes to documents they may read. Callers under rules may pass only `$match` stages in a watch pipeline.
 
-> **Deletes and owner rules.** A delete event carries only the deleted document's `_id`, not its fields. A read rule that checks a field, such as `existing.owner == auth.userId`, cannot be decided for it, so the event is not sent. Live queries under such rules keep a deleted document until the next re-read (for example after a `resync`). If your app needs deletes to show up live, use a soft delete (`$set: { deleted: true }`), which arrives as an update.
+### Deletes under owner rules
+
+A delete event carries only the deleted document's `_id`. To check it against a rule such as `existing.owner == auth.userId`, the server (2.0.1 and later) asks MongoDB for the document as it was before the delete, its *pre-image*. The owner gets the delete and nobody else does, so live queries drop deleted documents right away. Plain deletes are all you need: no soft-delete flag.
+
+- Pre-images need MongoDB 6.0 or later. The first watch of a collection under rules turns them on for that collection (`collMod` with `changeStreamPreAndPostImages`), so the server's database user needs the `collMod` privilege. Turn this off with `--watch-pre-images=false`.
+- Without a pre-image (MongoDB 5.x, pre-images off, or the `collMod` failed), a delete still arrives when the stream already sent you that document, or when the read rule checks no document field. Other deletes stay until the next re-read.
+- Clients that set `full_document_before_change` in the `Watch` request also receive the deleted document in the event. Under rules it is sent only when the caller may read it.
+
+On server 2.0.0, deletes under a rule that checks a field are never sent; upgrade, or use a soft delete (`$set: { deleted: true }`), which arrives as an update.
 
 Protocol details: [docs/watch.md](https://github.com/mongorpc/mongorpc/blob/main/docs/watch.md).
