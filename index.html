@@ -1,3 +1,33 @@
 ---
 layout: home
 ---
+
+<div class="text-left mx-auto" style="max-width: 760px;">
+  <p class="f3 mb-3"><strong>The open-source API layer for MongoDB.</strong> Typed client SDKs, access rules and realtime streams for the MongoDB you already run, self-hosted or on any cloud.</p>
+
+  <p class="mb-3"><span class="Label Label--green mr-1">v1.0.0</span> The server and the Go, TypeScript/JavaScript, Dart and Swift SDKs are released.</p>
+
+  <ul class="mb-4 ml-4">
+    <li>Full MongoDB API over gRPC: CRUD, aggregation pipelines, transactions, indexes and change streams</li>
+    <li>API-key authentication, plus per-collection security rules written in <a href="https://cel.dev">CEL</a> (preview)</li>
+    <li>OpenTelemetry tracing, Prometheus metrics, rate limiting and health checks built in</li>
+  </ul>
+
+  <h3 class="mb-2">Run it</h3>
+<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>git clone https://github.com/mongorpc/mongorpc.git &amp;&amp; cd mongorpc
+go build -o bin/mongorpc ./cmd/server
+./bin/mongorpc --address localhost:50051 --mongodb-uri mongodb://localhost:27017</code></pre>
+
+  <h3 class="mb-2">Use it</h3>
+<pre class="p-3 mb-3 rounded-2" style="background:#f6f8fa; overflow:auto;"><code>import { MongoRPCClient } from '@mongorpc/client';
+
+const client = new MongoRPCClient({ address: 'localhost:50051' });
+const users = client.db('mydb').collection('users');
+
+await users.insertOne({ name: 'Alice', age: 30 });
+const adults = await users.query().gte('age', 21).limit(10).toArray();</code></pre>
+
+  <p class="mb-2">SDKs: <a href="https://github.com/mongorpc/mongorpc-js">TypeScript/JavaScript</a> · <a href="https://github.com/mongorpc/mongorpc-go">Go</a> · <a href="https://github.com/mongorpc/mongorpc-dart">Dart and Flutter</a> · <a href="https://github.com/mongorpc/mongorpc-swift">Swift</a> · <a href="https://github.com/mongorpc/examples">Examples</a></p>
+
+  <p class="text-gray">Coming next: browser and edge support through the Connect protocol, a built-in MCP server for AI agents, and offline sync in the SDKs.</p>
+</div>
