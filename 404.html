@@ -1,0 +1,13 @@
+---
+layout: base
+title: Page not found
+permalink: /404.html
+sitemap: false
+---
+{% include header.html %}
+<main id="main" class="not-found">
+  <h1>404</h1>
+  <p>That page doesn't exist. It may have moved when the docs were reorganised for v2.</p>
+  <a class="btn btn-primary" href="{{ '/docs/' | relative_url }}">Go to the docs {% include icon.html name="arrow" %}</a>
+</main>
+{% include footer.html %}

@@ -1,13 +1,17 @@
-- title: Overview
-  url: /docs/
-- title: Quickstart
-  url: /docs/quickstart/
-- title: Run the server
-  url: /docs/server/
-- title: Auth and rules
-  url: /docs/auth-and-rules/
-- title: SDKs
-  children:
+- section: Getting started
+  pages:
+    - title: Introduction
+      url: /docs/
+    - title: Quickstart
+      url: /docs/quickstart/
+    - title: Run the server
+      url: /docs/server/
+- section: Security
+  pages:
+    - title: Auth and rules
+      url: /docs/auth-and-rules/
+- section: SDKs
+  pages:
     - title: JavaScript / TypeScript
       url: /docs/sdks/javascript/
     - title: Go
@@ -18,13 +22,17 @@
       url: /docs/sdks/swift/
     - title: Kotlin
       url: /docs/sdks/kotlin/
-- title: Browser, edge and HTTP
-  url: /docs/browser-and-edge/
-- title: Realtime
-  url: /docs/realtime/
-- title: Offline and retries
-  url: /docs/offline/
-- title: AI agents (MCP)
-  url: /docs/mcp/
-- title: Migrate from Atlas
-  url: /docs/migrate-from-atlas/
+- section: Features
+  pages:
+    - title: Browser, edge and HTTP
+      url: /docs/browser-and-edge/
+    - title: Realtime
+      url: /docs/realtime/
+    - title: Offline and retries
+      url: /docs/offline/
+    - title: AI agents (MCP)
+      url: /docs/mcp/
+- section: Guides
+  pages:
+    - title: Migrate from Atlas
+      url: /docs/migrate-from-atlas/

@@ -1,37 +1,20 @@
-{% if site.style == 'dark' %}
-  {% assign icon_color = "#ffffff" %}
-{% else %}
-  {% assign icon_color = "#24292e" %}
-{% endif %}
-
-{% assign content = page.content %}
-
-{% assign posts_total = site.posts | size %}
-
-{% assign user = site.github.owner %}
-
-{% if page.path contains '_posts' %}
-  {% assign page_title = page.title %}
-  {% assign meta_description = page.content | strip_html | strip_newlines | xml_escape | truncate: 300 %}
-{% elsif page.title %}
-  {% assign page_title = page.title | append: " · MongoRPC" %}
-  {% assign meta_description = page.description | default: site.description %}
-{% else %}
-  {% assign page_title = user.name %}
-  {% assign meta_description = user.bio | strip_html | strip_newlines | xml_escape | truncate: 300 %}
-{% endif %}
-
-<!doctype html>
-<html class="min-height-full">
-  <head>
-    <meta charset="utf-8">
-    <title>{{ page_title }}</title>
-    <meta property="og:title" content="{{ user.name }}" />
-    <meta property="og:image" content="{{ user.avatar_url }}" />
-    <meta property="og:description" content="{{ meta_description | default: site.description }}" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="{{ meta_description | default: site.description }}" />
-    <meta name="keywords" content="mongorpc, mongodb api, atlas data api alternative, device sync alternative, mongodb grpc, connect rpc, mongodb mcp, offline sync, realtime, flutter mongodb, swift mongodb" />
-    <link href="{{ "/assets/styles.css" | relative_url }}" rel="stylesheet" type="text/css">
-  </head>
-  <body class="bg-white min-height-full" {% if site.style == 'dark' %}style="background-color: #2f363d !important"{% endif %}>
+<header class="site-header">
+  <div class="site-header-inner{% if include.wide %} is-wide{% endif %}">
+    {% if include.docs %}<button class="icon-btn nav-toggle" type="button" aria-label="Open navigation" data-nav-toggle>{% include icon.html name="menu" %}</button>{% endif %}
+    <a class="brand" href="{{ '/' | relative_url }}">{% include logo.html %}<span>MongoRPC</span></a>
+    {% if include.docs %}<span class="version-pill" title="Documentation version">v{{ site.version }}</span>{% endif %}
+    <nav class="site-nav" aria-label="Main">
+      <a href="{{ '/docs/' | relative_url }}"{% if page.url contains '/docs/' %} aria-current="page"{% endif %}>Docs</a>
+      <a href="{{ '/docs/quickstart/' | relative_url }}">Quickstart</a>
+      <a href="https://github.com/mongorpc/examples">Examples</a>
+      <a href="{{ '/docs/migrate-from-atlas/' | relative_url }}">Migrate</a>
+    </nav>
+    <div class="header-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the docs">
+        {% include icon.html name="search" %}<span>Search</span><kbd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">{% include icon.html name="sun" %}{% include icon.html name="moon" %}</button>
+      <a class="icon-btn" href="https://github.com/mongorpc/mongorpc" aria-label="MongoRPC on GitHub">{% include icon.html name="github" %}</a>
+    </div>
+  </div>
+</header>

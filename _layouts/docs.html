@@ -1,48 +1,50 @@
-{% comment %}header.html reassigns `content` to the raw page source, so keep the rendered body first.{% endcomment %}
-{% capture docs_body %}{{ content }}{% endcapture %}
-{% include header.html %}
-<style>
-  .docs-nav a { display: block; padding: 4px 0; color: #24292e; }
-  .docs-nav a.selected { font-weight: 600; color: #0366d6; }
-  .docs-nav .docs-nav-group { margin-top: 8px; font-weight: 600; color: #586069; font-size: 12px; text-transform: uppercase; }
-  .docs-content h2 { margin-top: 32px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #eaecef; }
-  .docs-content h3 { margin-top: 24px; margin-bottom: 8px; }
-  .docs-content p, .docs-content ul, .docs-content ol, .docs-content table { margin-bottom: 16px; }
-  .docs-content ul, .docs-content ol { padding-left: 2em; }
-  .docs-content pre { padding: 16px; overflow: auto; background: #f6f8fa; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
-  .docs-content code { font-size: 85%; background: rgba(27,31,35,.05); padding: .2em .4em; border-radius: 3px; }
-  .docs-content pre code { background: none; padding: 0; font-size: 100%; }
-  .docs-content table { border-collapse: collapse; display: block; overflow: auto; }
-  .docs-content th, .docs-content td { border: 1px solid #dfe2e5; padding: 6px 13px; vertical-align: top; }
-  .docs-content blockquote { padding: 0 1em; color: #586069; border-left: .25em solid #dfe2e5; margin-bottom: 16px; }
-</style>
-<div class="border-bottom">
-  <div class="container-lg p-responsive py-3 d-flex flex-items-center">
-    <a href="{{ '/' | relative_url }}" class="f4 text-bold text-gray-dark mr-4">MongoRPC</a>
-    <a href="{{ '/docs/' | relative_url }}" class="mr-3">Docs</a>
-    <a href="https://github.com/mongorpc/examples" class="mr-3">Examples</a>
-    <a href="https://github.com/mongorpc/mongorpc">GitHub</a>
-  </div>
-</div>
-<div class="container-lg p-responsive py-5 d-md-flex">
-  <nav class="docs-nav col-md-3 pr-md-5 mb-5 f5" aria-label="Documentation">
-    {% for item in site.data.docs_nav %}
-      {% if item.children %}
-        <div class="docs-nav-group">{{ item.title }}</div>
-        {% for child in item.children %}
-          <a href="{{ child.url | relative_url }}" class="pl-2{% if page.url == child.url %} selected{% endif %}">{{ child.title }}</a>
-        {% endfor %}
-      {% else %}
-        <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} class="selected"{% endif %}>{{ item.title }}</a>
-      {% endif %}
-    {% endfor %}
-  </nav>
-  <main class="docs-content col-md-9 f5" style="min-width: 0;">
-    <h1 class="f1-light lh-condensed mb-4">{{ page.title }}</h1>
-    {{ docs_body }}
-    <p class="mt-6 pt-3 border-top text-gray f6">
-      Something wrong or missing? <a href="https://github.com/mongorpc/mongorpc.github.io/edit/master/{{ page.path }}">Edit this page</a>.
-    </p>
+---
+layout: base
+body_class: docs
+---
+{% include header.html docs=true wide=true %}
+<div class="docs-shell">
+  <aside class="docs-sidebar" data-nav>
+    <nav aria-label="Documentation">
+      {% for group in site.data.docs_nav %}
+      <div class="nav-group">
+        <h5>{{ group.section }}</h5>
+        <ul>
+          {% for item in group.pages %}
+          <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="nav-scrim" data-nav-toggle></div>
+
+  <main id="main" class="docs-main">
+    <article class="prose" data-prose>
+      {% assign crumb = nil %}
+      {% for group in site.data.docs_nav %}{% for item in group.pages %}{% if item.url == page.url %}{% assign crumb = group.section %}{% endif %}{% endfor %}{% endfor %}
+      {% if crumb %}<p class="eyebrow">{{ crumb }}</p>{% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+      {{ content }}
+    </article>
+
+    {% assign flat = "" | split: "" %}
+    {% for group in site.data.docs_nav %}{% for item in group.pages %}{% assign flat = flat | push: item %}{% endfor %}{% endfor %}
+    {% for item in flat %}{% if item.url == page.url %}{% assign prev_i = forloop.index0 | minus: 1 %}{% assign next_i = forloop.index0 | plus: 1 %}{% endif %}{% endfor %}
+    <nav class="pager" aria-label="Previous and next page">
+      {% if prev_i >= 0 %}{% assign prev = flat[prev_i] %}<a class="pager-prev" href="{{ prev.url | relative_url }}"><small>Previous</small><span>{{ prev.title }}</span></a>{% else %}<span></span>{% endif %}
+      {% if flat[next_i] %}{% assign next = flat[next_i] %}<a class="pager-next" href="{{ next.url | relative_url }}"><small>Next</small><span>{{ next.title }}</span></a>{% endif %}
+    </nav>
+    <p class="edit-link"><a href="https://github.com/{{ site.repository }}/edit/master/{{ page.path }}">{% include icon.html name="github" %} Edit this page on GitHub</a></p>
   </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <div class="toc-inner" data-toc hidden>
+      <h5>On this page</h5>
+      <ul data-toc-list></ul>
+    </div>
+  </aside>
 </div>
 {% include footer.html %}

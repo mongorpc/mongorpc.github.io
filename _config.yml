@@ -1,72 +1,33 @@
 title: MongoRPC
+tagline: The open-source API layer for MongoDB
 description: The open-source API layer for MongoDB. Typed SDKs, security rules, realtime streams, offline sync and an MCP endpoint for AI agents, for the MongoDB you already run.
+url: https://mongorpc.github.io
+version: "2.0"
+repository: mongorpc/mongorpc.github.io
+github_org: https://github.com/mongorpc
 
-layout: stacked
-style: light
+permalink: pretty
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
 
 plugins:
-  - jekyll-octicons
-  - jekyll-github-metadata
-  - jemoji
-
-permalink: /:year/:month/:day/:title/
+  - jekyll-seo-tag
+  - jekyll-sitemap
 
 defaults:
-  -
-    scope:
-      path: "" # an empty string here means all files in the project
-      type: "posts"
+  - scope:
+      path: "docs"
     values:
-      layout: "post"
+      layout: docs
 
-projects:
-  sort_by: pushed
-  # sort_by options:
-  #   - pushed
-  #   - stars
-  limit: 20
-  exclude:
-    archived: true
-    forks: true
-    projects:
-      - mongorpc.github.io
-      - .github
-      - proto
-      - forms
-      - examples-old
-      - example-todo-list
-      - mongorpc-node
-      - mongorpc-firebase
-      - mongorpc-supabase
-      - mongorpc-jwt-example
-      - mongorpc-java
-      - mongorpc-kt
-
-social_media:
-  # behance: your_username
-  # dribbble: your_username
-  # facebook: your_username
-  # hackerrank: your_username
-#   instagram: mongorpc
-  # keybase: your_username
-  # linkedin: your_username
-  # mastodon: your_username
-  # medium: your_username
-  # stackoverflow: your_user_id
-  # telegram: your_username
-#   twitter: mongorpc
-  # unsplash: your_username
-  # vk: your_username
-  # website: http://your_website_url
-  # youtube: your_username
-
-# topics:
-#   - name: CSS
-#     web_url: https://github.com/topics/css
-#     image_url: https://raw.githubusercontent.com/github/explore/6c6508f34230f0ac0d49e847a326429eefbfc030/topics/css/css.png
-
-#   - name: Web design
-
-#   - name: Sass
-#     web_url: https://github.com/topics/sass
-#     image_url: https://raw.githubusercontent.com/github/explore/6c6508f34230f0ac0d49e847a326429eefbfc030/topics/sass/sass.png
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE.txt
+  - vendor
