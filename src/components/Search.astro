@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="search-dialog" data-search aria-label="Search the docs">
+  <div class="search-field">
+    <Icon name="search" size={16} />
+    <input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"
+      role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" aria-label="Search" data-search-input />
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="search-results" id="search-results" role="listbox" data-search-results></ul>
+  <p class="search-empty" role="status" data-search-status hidden></p>
+</dialog>

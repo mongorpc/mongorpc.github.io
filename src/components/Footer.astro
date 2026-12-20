@@ -1,0 +1,33 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/nav';
+interface Props { variant: 'home' | 'docs' }
+const { variant } = Astro.props;
+const cols = [
+  { h: 'Docs', l: [['Quickstart', '/docs/quickstart/'], ['Run the server', '/docs/server/'], ['Auth and rules', '/docs/auth-and-rules/'], ['Realtime', '/docs/realtime/'], ['AI agents (MCP)', '/docs/mcp/']] },
+  { h: 'SDKs', l: [['JavaScript / TypeScript', '/docs/sdks/javascript/'], ['Go', '/docs/sdks/go/'], ['Dart and Flutter', '/docs/sdks/dart/'], ['Swift', '/docs/sdks/swift/'], ['Kotlin', '/docs/sdks/kotlin/']] },
+  { h: 'Project', l: [['GitHub', site.github], ['Server', site.repo], ['Examples', 'https://github.com/mongorpc/examples'], ['Changelog', `${site.repo}/blob/main/CHANGELOG.md`], ['Migrate from Atlas', '/docs/migrate-from-atlas/']] },
+];
+---
+<footer class={`site-footer ${variant}`}>
+  <div class="frame rule">
+    <div class="cols pad">
+      <div>
+        <Logo />
+        <p>The open-source API layer for the MongoDB you already run.</p>
+      </div>
+      {cols.map((c) => (
+        <div>
+          <h4>{c.h}</h4>
+          <ul>{c.l.map(([t, u]) => <li><a href={u}>{t}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <div class="bottom pad">
+      <span>© {new Date().getFullYear()} MongoRPC. Apache 2.0.</span>
+      <span>Not affiliated with MongoDB, Inc.</span>
+      <span class="end"><a class="icon-btn" href={site.github} aria-label="GitHub"><Icon name="github" size={16} /></a></span>
+    </div>
+  </div>
+</footer>

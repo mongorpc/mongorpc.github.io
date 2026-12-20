@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Base title="Page not found" description="This page doesn't exist.">
+  <Header variant="home" />
+  <main id="main">
+    <div class="frame">
+      <section class="hero pad" style="grid-template-columns:1fr">
+        <div>
+          <h1>This page doesn't exist.</h1>
+          <p>It may have moved when the docs were rebuilt for v2.</p>
+          <div class="hero-cta"><a class="btn lg" href="/docs/">Browse the docs</a><a class="btn lg ghost" href="/">Home</a></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <Footer variant="home" />
+</Base>
